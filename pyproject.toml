@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools==83.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trackmania-rl"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+# vgamepad removed: it installs the ViGEmBus driver (needs admin). We use control_backend: keyboard.
+dependencies = ["trackmaniarl[trackmania,distributed]>=1.4.0,<1.5", "torch>=2.4"]
+
+[dependency-groups]
+dev = ["mypy>=1.8", "poethepoet>=0.36", "pytest>=7.0", "ruff>=0.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "ANN", "SIM", "RUF", "C4", "PT", "TID", "FBT001", "FBT002", "PLR0913"]
+ignore = ["ANN401", "N999", "N812"]
+extend-safe-fixes = ["RUF022"]
+
+[tool.ruff.lint.pylint]
+max-args = 3
+
+[tool.poe.tasks]
+fmt = [{ cmd = "ruff format ." }, { cmd = "ruff check --fix ." }]
+types = "mypy --strict src tests"
+test = "pytest"
+record-left = "trackmaniarl track record-boundary left assets/my-map-left.npy"
+record-right = "trackmaniarl track record-boundary right assets/my-map-right.npy"
+build-geometry = "trackmaniarl track build-geometry assets/my-map.geometry.npz --left assets/my-map-left.npy --right assets/my-map-right.npy --map-uid REPLACE_WITH_YOUR_MAP_UID --map-path maps/my-map.Map.Gbx"
+
+[tool.uv.sources]
+# This machine has no NVIDIA GPU: CPU build of torch everywhere.
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
