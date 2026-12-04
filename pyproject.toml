@@ -37,15 +37,10 @@ record-right = "trackmaniarl track record-boundary right assets/my-map-right.npy
 build-geometry = "trackmaniarl track build-geometry assets/my-map.geometry.npz --left assets/my-map-left.npy --right assets/my-map-right.npy --map-uid REPLACE_WITH_YOUR_MAP_UID --map-path maps/my-map.Map.Gbx"
 
 [tool.uv.sources]
-# This machine has no NVIDIA GPU: CPU build of torch everywhere.
-torch = [{ index = "pytorch-cpu" }]
+# CUDA build of torch; it falls back to the CPU when no NVIDIA GPU is present.
+torch = [{ index = "pytorch-cu132" }]
 
 [[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
-
-[[tool.uv.index]]
-name = "pytorch-cuda"
-url = "https://download.pytorch.org/whl/cu128"
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
 explicit = true
